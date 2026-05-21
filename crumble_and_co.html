@@ -1,0 +1,3470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRUMBLE & CO. — Artisan Biscuit Makers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=Italiana&display=swap" rel="stylesheet">
+  <style>
+/* ===== CSS VARIABLES ===== */
+:root {
+  --bg: #0e0b07;
+  --bg-alt: #14100a;
+  --surface: #1c1510;
+  --surface-2: #241b13;
+  --gold: #d4a843;
+  --gold-light: #f0c96a;
+  --gold-dim: #8a6a28;
+  --cream: #f5e8c8;
+  --cream-dark: #c9a96e;
+  --warm-brown: #6b3f1e;
+  --terracotta: #b8573a;
+  --text: #f0e6d0;
+  --text-dim: #9a8870;
+  --text-faint: #5a4e3e;
+  --border: rgba(212, 168, 67, 0.15);
+  --border-bright: rgba(212, 168, 67, 0.4);
+
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-accent: 'Italiana', Georgia, serif;
+  --font-body: 'DM Sans', sans-serif;
+
+  --radius: 16px;
+  --transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ===== NAVIGATION ===== */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 48px;
+  background: rgba(14, 11, 7, 0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  transition: var(--transition);
+}
+
+.nav.scrolled {
+  padding: 14px 48px;
+  background: rgba(14, 11, 7, 0.97);
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--cream);
+  cursor: pointer;
+  letter-spacing: 0.02em;
+}
+
+.nav-logo .logo-icon {
+  color: var(--gold);
+  font-size: 1.1rem;
+}
+
+.nav-logo em { color: var(--gold); font-style: italic; }
+
+.nav-links {
+  display: flex;
+  list-style: none;
+  gap: 36px;
+}
+
+.nav-link {
+  text-decoration: none;
+  color: var(--text-dim);
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: color 0.25s;
+  cursor: pointer;
+  position: relative;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: var(--gold);
+  transition: width 0.3s;
+}
+
+.nav-link:hover, .nav-link.active {
+  color: var(--gold);
+}
+
+.nav-link:hover::after, .nav-link.active::after {
+  width: 100%;
+}
+
+.nav-burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+.nav-burger span { width: 26px; height: 1.5px; background: var(--cream); transition: var(--transition); }
+
+/* ===== PAGE SYSTEM ===== */
+.page {
+  display: none;
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.page.active {
+  display: flex;
+  flex-direction: column;
+  animation: fadePageIn 0.6s cubic-bezier(0.4,0,0.2,1) forwards;
+}
+
+#landing.active {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+@keyframes fadePageIn {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Shake animation for invalid input */
+@keyframes shakeInput {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-6px); }
+  30% { transform: translateX(6px); }
+  45% { transform: translateX(-4px); }
+  60% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+  90% { transform: translateX(2px); }
+}
+
+.shake {
+  animation: shakeInput 0.5s ease-in-out;
+}
+
+.page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 120px 48px 80px;
+}
+
+/* ===== PAGE INDICATOR DOTS ===== */
+.page-dots {
+  position: fixed;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 1px solid transparent;
+}
+
+.dot.active {
+  background: var(--gold);
+  box-shadow: 0 0 8px var(--gold);
+  transform: scale(1.3);
+}
+
+.dot:hover { background: var(--gold-dim); }
+
+/* ===== BUTTONS ===== */
+.btn-primary {
+  background: var(--gold);
+  color: var(--bg);
+  border: none;
+  padding: 14px 32px;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+
+.btn-primary:hover {
+  background: var(--gold-light);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(212, 168, 67, 0.35);
+}
+
+.btn-primary.small-btn { padding: 10px 22px; font-size: 0.8rem; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--cream);
+  border: 1px solid var(--border-bright);
+  padding: 14px 32px;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+
+.btn-ghost:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(212, 168, 67, 0.05);
+}
+
+.btn-ghost.small-btn { padding: 8px 18px; font-size: 0.8rem; }
+
+.btn-add {
+  background: var(--surface-2);
+  color: var(--cream);
+  border: 1px solid var(--border);
+  padding: 10px 20px;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+
+.btn-add:hover, .btn-add.gold-btn {
+  background: var(--gold);
+  color: var(--bg);
+  border-color: var(--gold);
+}
+
+.btn-add.gold-btn:hover { background: var(--gold-light); }
+
+.btn-primary:active, .btn-ghost:active, .btn-add:active {
+  transform: scale(0.96) !important;
+  transition: transform 0.1s !important;
+}
+
+/* All interactive elements get pointer */
+.btn-primary, .btn-ghost, .btn-add, .mini-card, .artisan-item,
+.footer-links span, .dot, .nav-link, .nav-logo, .nav-burger { cursor: pointer; }
+
+/* ===== COMMON SECTION ELEMENTS ===== */
+.section-tag {
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-tag::before {
+  content: '';
+  width: 28px;
+  height: 1px;
+  background: var(--gold);
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--cream);
+  margin-bottom: 20px;
+}
+
+.page-title em {
+  font-style: italic;
+  color: var(--gold);
+}
+
+.page-subtitle {
+  font-size: 1.05rem;
+  color: var(--text-dim);
+  max-width: 520px;
+  line-height: 1.7;
+}
+
+.price { font-family: var(--font-display); font-size: 1.1rem; color: var(--cream); }
+.price small { font-family: var(--font-body); font-size: 0.78rem; color: var(--text-dim); }
+.gold-text { color: var(--gold) !important; }
+
+/* ===== LANDING PAGE ===== */
+#landing {
+  align-items: center;
+  min-height: 100vh;
+  padding: 0 48px;
+  position: relative;
+  background: radial-gradient(ellipse 120% 80% at 70% 50%, #1f1200 0%, var(--bg) 65%);
+}
+
+.landing-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Floating crumbs */
+.crumb {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0.12;
+  animation: floatCrumb linear infinite;
+}
+
+.crumb-1 { width: 6px; height: 6px; left: 10%; top: 20%; animation-duration: 12s; animation-delay: 0s; }
+.crumb-2 { width: 10px; height: 10px; left: 80%; top: 15%; animation-duration: 15s; animation-delay: -3s; }
+.crumb-3 { width: 4px; height: 4px; left: 30%; top: 70%; animation-duration: 10s; animation-delay: -6s; }
+.crumb-4 { width: 8px; height: 8px; left: 60%; top: 80%; animation-duration: 18s; animation-delay: -2s; }
+.crumb-5 { width: 5px; height: 5px; left: 90%; top: 50%; animation-duration: 14s; animation-delay: -8s; }
+.crumb-6 { width: 12px; height: 12px; left: 45%; top: 30%; animation-duration: 20s; animation-delay: -4s; }
+
+@keyframes floatCrumb {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0.12; }
+  50% { opacity: 0.22; }
+  100% { transform: translateY(-120px) rotate(360deg); opacity: 0; }
+}
+
+.float-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  opacity: 0.05;
+  animation: expandRing 8s ease-in-out infinite;
+}
+
+.ring-1 { width: 400px; height: 400px; right: -100px; top: 50%; transform: translateY(-50%); animation-delay: 0s; }
+.ring-2 { width: 600px; height: 600px; right: -200px; top: 50%; transform: translateY(-50%); animation-delay: -2.5s; }
+.ring-3 { width: 800px; height: 800px; right: -300px; top: 50%; transform: translateY(-50%); animation-delay: -5s; }
+
+@keyframes expandRing {
+  0%, 100% { opacity: 0.05; transform: translateY(-50%) scale(1); }
+  50% { opacity: 0.1; transform: translateY(-50%) scale(1.04); }
+}
+
+.landing-content {
+  flex: 1;
+  max-width: 600px;
+  z-index: 2;
+  animation: landingReveal 1s cubic-bezier(0.4,0,0.2,1) 0.2s both;
+}
+
+@keyframes landingReveal {
+  from { opacity: 0; transform: translateX(-40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.landing-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 32px;
+}
+
+.landing-eyebrow .line {
+  flex: 0 0 32px;
+  height: 1px;
+  background: var(--gold-dim);
+}
+
+.landing-headline {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 6.5vw, 5.5rem);
+  font-weight: 900;
+  line-height: 1.05;
+  color: var(--cream);
+  margin-bottom: 28px;
+  display: flex;
+  flex-direction: column;
+}
+
+.landing-headline .italic { font-style: italic; font-weight: 400; color: var(--cream-dark); }
+.landing-headline .gold { color: var(--gold); }
+
+.line-reveal {
+  display: block;
+  animation: lineReveal 0.8s cubic-bezier(0.4,0,0.2,1) both;
+}
+
+.line-reveal:nth-child(1) { animation-delay: 0.3s; }
+.line-reveal:nth-child(2) { animation-delay: 0.45s; }
+.line-reveal:nth-child(3) { animation-delay: 0.6s; }
+.line-reveal:nth-child(4) { animation-delay: 0.75s; }
+
+@keyframes lineReveal {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.landing-sub {
+  font-size: 1.05rem;
+  color: var(--text-dim);
+  line-height: 1.75;
+  margin-bottom: 40px;
+  max-width: 460px;
+}
+
+.landing-actions {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 64px;
+  flex-wrap: wrap;
+}
+
+.landing-stats {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.stat { display: flex; flex-direction: column; gap: 4px; }
+.stat-num { font-family: var(--font-display); font-size: 1.8rem; font-weight: 700; color: var(--gold); }
+.stat-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-faint); }
+.stat-div { width: 1px; height: 40px; background: var(--border-bright); }
+
+/* Landing Visual */
+.landing-visual {
+  flex: 0 0 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  animation: landingVisualReveal 1s cubic-bezier(0.4,0,0.2,1) 0.5s both;
+}
+
+@keyframes landingVisualReveal {
+  from { opacity: 0; transform: scale(0.9) translateX(40px); }
+  to { opacity: 1; transform: scale(1) translateX(0); }
+}
+
+.biscuit-showcase {
+  position: relative;
+  width: 380px;
+  height: 380px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.biscuit-plate {
+  position: relative;
+  width: 300px;
+  height: 300px;
+}
+
+.plate-glow {
+  position: absolute;
+  inset: -40px;
+  background: radial-gradient(circle, rgba(212, 168, 67, 0.18) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: pulseGlow 3s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+.biscuit-stack {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.biscuit {
+  width: 180px;
+  height: 28px;
+  background: linear-gradient(135deg, #c8933a 0%, #8a5a1c 40%, #d4a843 70%, #a07020 100%);
+  border-radius: 8px;
+  position: absolute;
+  left: 0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+  overflow: hidden;
+}
+
+.biscuit-texture {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 18px,
+    rgba(0,0,0,0.1) 18px,
+    rgba(0,0,0,0.1) 19px
+  );
+}
+
+.biscuit-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(255,255,255,0.2) 1.5px, transparent 1.5px);
+  background-size: 20px 14px;
+  background-position: 10px 7px;
+}
+
+.b1 { top: -20px; left: 0; transform: rotate(-4deg); }
+.b2 { top: 12px; left: 10px; transform: rotate(2deg); z-index: 2; }
+.b3 { top: 44px; left: 4px; transform: rotate(-2deg); z-index: 1; }
+
+.crumbs-scatter { position: absolute; inset: 0; }
+.tiny-crumb {
+  position: absolute;
+  background: var(--cream-dark);
+  border-radius: 2px;
+  opacity: 0.6;
+  animation: crumbFloat 4s ease-in-out infinite;
+}
+
+.tc1 { width: 5px; height: 3px; left: 20%; top: 75%; animation-delay: 0s; }
+.tc2 { width: 3px; height: 3px; left: 70%; top: 60%; animation-delay: -1s; border-radius: 50%; }
+.tc3 { width: 6px; height: 2px; left: 40%; top: 85%; animation-delay: -2s; }
+.tc4 { width: 4px; height: 4px; left: 80%; top: 80%; animation-delay: -0.5s; transform: rotate(45deg); }
+.tc5 { width: 3px; height: 5px; left: 55%; top: 70%; animation-delay: -1.5s; }
+
+@keyframes crumbFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(15deg); }
+}
+
+/* Scroll hint */
+.scroll-hint {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  animation: bounceHint 2s ease-in-out infinite;
+}
+
+.scroll-line {
+  width: 1px;
+  height: 32px;
+  background: linear-gradient(to bottom, var(--text-faint), transparent);
+}
+
+@keyframes bounceHint {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(6px); }
+}
+
+/* ===== ABOUT PAGE ===== */
+#about.active, #classic.active, #artisan.active, #seasonal.active, #premium.active, #checkout.active, #confirmation.active {
+  display: block;
+}
+
+#about {
+  background: var(--bg-alt);
+  min-height: 100vh;
+}
+
+.about-bg-pattern {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 1px 1px, rgba(212, 168, 67, 0.04) 1px, transparent 0);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+.about-header {
+  margin-bottom: 64px;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  margin-bottom: 80px;
+}
+
+.story-block {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 20px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--border);
+  transition: all 0.3s;
+}
+
+.story-block:hover { border-color: var(--gold); }
+.story-block.highlight { background: rgba(212, 168, 67, 0.05); padding: 24px 20px; border-radius: var(--radius); border: 1px solid var(--border-bright); }
+
+.story-year {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--gold);
+  padding-top: 3px;
+}
+
+.story-block p {
+  font-size: 0.95rem;
+  color: var(--text-dim);
+  line-height: 1.75;
+}
+
+.story-block p strong { color: var(--cream); }
+.story-block p em { color: var(--gold-light); font-style: italic; }
+
+.about-values {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.value-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  transition: all 0.3s;
+}
+
+.value-card:hover {
+  border-color: var(--gold);
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+}
+
+.value-icon {
+  font-size: 1.6rem;
+  color: var(--gold);
+  margin-bottom: 14px;
+  display: block;
+}
+
+.value-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--cream);
+  margin-bottom: 10px;
+}
+
+.value-card p { font-size: 0.88rem; color: var(--text-dim); line-height: 1.65; }
+
+.about-founders {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 40px;
+  flex-wrap: wrap;
+}
+
+.founder-img-block {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex: 0 0 auto;
+}
+
+.founder-shape {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold-dim), var(--warm-brown));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+
+.founder-initials {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--cream);
+}
+
+.founder-quote p {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-style: italic;
+  color: var(--cream);
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+
+.founder-quote cite { font-size: 0.82rem; color: var(--gold-dim); }
+
+.awards-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.award {
+  font-size: 0.88rem;
+  color: var(--text-dim);
+  padding: 10px 16px;
+  background: var(--surface-2);
+  border-radius: 6px;
+  border-left: 2px solid var(--gold);
+  transition: all 0.25s;
+}
+
+.award:hover { color: var(--cream); border-left-color: var(--gold-light); }
+
+/* ===== PRODUCT PAGES COMMON ===== */
+.product-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.product-header {
+  margin-bottom: 56px;
+}
+
+/* CLASSIC */
+#classic { background: linear-gradient(160deg, #0f0b06 0%, #1a0f05 50%, #0e0b07 100%); }
+
+.classic-bg {
+  background: radial-gradient(ellipse 60% 50% at 80% 20%, rgba(180, 100, 30, 0.12) 0%, transparent 60%);
+}
+
+.product-showcase {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 32px;
+  margin-bottom: 48px;
+}
+
+.product-hero-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 36px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+
+.product-hero-card:hover {
+  border-color: var(--border-bright);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+}
+
+.product-badge {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: var(--gold);
+  color: var(--bg);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 20px;
+}
+
+.product-visual {
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.classic-art {
+  position: relative;
+  width: 200px;
+  height: 100px;
+}
+
+.art-biscuit {
+  position: absolute;
+  width: 160px;
+  height: 24px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #c8933a, #7a4c1a, #d4a843);
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+
+.ab-pattern {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(255,255,255,0.15) 1.5px, transparent 1.5px);
+  background-size: 18px 12px;
+  background-position: 9px 6px;
+}
+
+.ab1 { top: 0; left: 20px; transform: rotate(-3deg); }
+.ab2 { top: 28px; left: 10px; transform: rotate(1deg); z-index: 2; }
+.ab3 { top: 56px; left: 16px; transform: rotate(-1deg); }
+
+.product-info h3 {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--cream);
+  margin-bottom: 12px;
+}
+
+.product-desc {
+  font-size: 0.92rem;
+  color: var(--text-dim);
+  line-height: 1.7;
+  margin-bottom: 18px;
+}
+
+.product-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.product-tags span {
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--gold-dim);
+  border: 1px solid rgba(138, 106, 40, 0.4);
+  padding: 4px 12px;
+  border-radius: 20px;
+  text-transform: uppercase;
+}
+
+.product-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.product-mini-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.mini-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  transition: all 0.25s;
+  cursor: pointer;
+}
+
+.mini-card:hover {
+  border-color: var(--border-bright);
+  transform: translateY(-3px);
+}
+
+.mini-art {
+  width: 100%;
+  height: 40px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  opacity: 0.6;
+}
+
+.mini-card h4 {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--cream);
+  margin-bottom: 6px;
+}
+
+.mini-card p { font-size: 0.8rem; color: var(--text-dim); margin-bottom: 10px; }
+.mini-price { font-family: var(--font-display); font-size: 1rem; color: var(--gold); }
+
+.product-fact-strip {
+  display: flex;
+  gap: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.fact {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px;
+  gap: 6px;
+  border-right: 1px solid var(--border);
+  transition: background 0.25s;
+}
+
+.fact:last-child { border-right: none; }
+.fact:hover { background: var(--surface-2); }
+.fact strong { font-family: var(--font-display); font-size: 1.8rem; color: var(--gold); }
+.fact span { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-faint); }
+
+/* ARTISAN */
+#artisan { background: linear-gradient(160deg, #070b0f 0%, #0a1015 50%, #07090b 100%); }
+
+.artisan-bg {
+  background: radial-gradient(ellipse 50% 60% at 20% 40%, rgba(30, 80, 60, 0.08) 0%, transparent 60%);
+}
+
+.artisan-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+}
+
+.artisan-featured {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.artisan-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+
+.artisan-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+}
+
+.ac-glow {
+  position: absolute;
+  top: -50px;
+  right: -50px;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212, 168, 67, 0.12), transparent);
+}
+
+.green-glow { background: radial-gradient(circle, rgba(60, 140, 80, 0.12), transparent); }
+
+.ac-number {
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.ac-visual { height: 80px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+
+.artisan-biscuit-art { position: relative; }
+
+.arc-biscuit {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #c8933a, #f0c96a, #8a5a1c, #d4a843, #c8933a);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  animation: rotateBiscuit 20s linear infinite;
+}
+
+.green-art .arc-biscuit, .green-biscuit {
+  background: conic-gradient(from 0deg, #2d6a40, #5db870, #1a4a2a, #3d8a50, #2d6a40);
+}
+
+@keyframes rotateBiscuit {
+  to { transform: rotate(360deg); }
+}
+
+.artisan-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--cream);
+  margin-bottom: 10px;
+}
+
+.artisan-card p { font-size: 0.88rem; color: var(--text-dim); line-height: 1.65; margin-bottom: 16px; }
+
+.ac-tags {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.ac-tags span {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  border: 1px solid rgba(138, 106, 40, 0.3);
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.ac-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.artisan-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px;
+  overflow: hidden;
+}
+
+.artisan-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 16px;
+  border-radius: 10px;
+  transition: all 0.25s;
+  cursor: pointer;
+}
+
+.artisan-item:hover { background: var(--surface-2); }
+
+.ai-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.terracotta-dot { background: var(--terracotta); }
+.gold-dot { background: var(--gold); }
+.brown-dot { background: var(--warm-brown); }
+.cream-dot { background: var(--cream-dark); }
+.rose-dot { background: #c45a7a; }
+
+.ai-info { flex: 1; }
+.ai-info h4 { font-size: 0.92rem; color: var(--cream); margin-bottom: 4px; }
+.ai-info p { font-size: 0.78rem; color: var(--text-dim); }
+.ai-price { font-family: var(--font-display); font-size: 1rem; color: var(--gold); flex-shrink: 0; }
+
+.artisan-order {
+  padding: 20px 16px;
+  background: rgba(212, 168, 67, 0.05);
+  border-radius: 10px;
+  border: 1px dashed var(--border-bright);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.artisan-order p { font-size: 0.85rem; color: var(--text-dim); }
+
+/* SEASONAL */
+#seasonal { background: linear-gradient(160deg, #0f0a07 0%, #14080a 50%, #0e0b07 100%); }
+
+.seasonal-bg {
+  background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(180, 60, 40, 0.08) 0%, transparent 60%);
+}
+
+.seasonal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin-bottom: 48px;
+}
+
+.season-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+
+.season-card:hover {
+  border-color: var(--border-bright);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+}
+
+.season-tag {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.active-season { background: rgba(60, 160, 80, 0.2); color: #5dc870; border: 1px solid rgba(60, 160, 80, 0.3); }
+.coming-soon { background: rgba(180, 120, 40, 0.2); color: var(--gold); border: 1px solid rgba(180, 120, 40, 0.3); }
+
+.season-icon { font-size: 2.5rem; margin-bottom: 16px; display: block; }
+
+.season-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--cream);
+  margin-bottom: 10px;
+}
+
+.season-card p { font-size: 0.88rem; color: var(--text-dim); line-height: 1.65; margin-bottom: 16px; }
+
+.season-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.season-details span {
+  font-size: 0.72rem;
+  color: var(--text-faint);
+  background: var(--surface-2);
+  padding: 3px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.04em;
+}
+
+.season-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.seasonal-subscribe {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 48px;
+  text-align: center;
+}
+
+.subscribe-box h3 {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  color: var(--cream);
+  margin-bottom: 10px;
+}
+
+.subscribe-box p { font-size: 0.95rem; color: var(--text-dim); margin-bottom: 28px; }
+
+.subscribe-form {
+  display: flex;
+  gap: 12px;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.email-input {
+  flex: 1;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  padding: 13px 20px;
+  border-radius: 4px;
+  outline: none;
+  transition: border-color 0.25s;
+}
+
+.email-input:focus { border-color: var(--gold); }
+.email-input::placeholder { color: var(--text-faint); }
+
+/* PREMIUM */
+#premium { background: linear-gradient(160deg, #080608 0%, #100c06 50%, #08060a 100%); }
+
+.premium-bg {
+  background: radial-gradient(ellipse 60% 70% at 50% 50%, rgba(120, 80, 0, 0.06) 0%, transparent 60%);
+}
+
+.premium-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 48px;
+  margin-bottom: 64px;
+}
+
+.premium-centerpiece {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  position: relative;
+}
+
+.premium-glow-orb {
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212, 168, 67, 0.12) 0%, transparent 70%);
+  animation: premiumPulse 4s ease-in-out infinite;
+}
+
+@keyframes premiumPulse {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+.premium-tin {
+  position: relative;
+  z-index: 2;
+  animation: tinFloat 5s ease-in-out infinite;
+}
+
+@keyframes tinFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.tin-lid {
+  width: 160px;
+  height: 48px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+  border-radius: 8px 8px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  box-shadow: 0 -4px 20px rgba(212, 168, 67, 0.3);
+}
+
+.tin-logo {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--bg);
+  letter-spacing: 0.08em;
+}
+
+.tin-ornament { font-size: 1rem; color: var(--bg); opacity: 0.7; }
+
+.tin-body {
+  width: 160px;
+  height: 120px;
+  background: linear-gradient(135deg, #2a1f0a, #1a1206, #2e2210);
+  border-radius: 0 0 8px 8px;
+  border: 1px solid var(--gold-dim);
+  border-top: none;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+  background-image:
+    repeating-linear-gradient(90deg, transparent, transparent 20px, rgba(212, 168, 67, 0.03) 20px, rgba(212, 168, 67, 0.03) 21px);
+}
+
+.premium-ribbon {
+  background: var(--surface);
+  border: 1px solid var(--border-bright);
+  color: var(--gold);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 8px 20px;
+  border-radius: 20px;
+  z-index: 2;
+}
+
+.premium-products {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.premium-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+  display: flex;
+  gap: 0;
+}
+
+.premium-item:hover {
+  border-color: var(--border-bright);
+  transform: translateX(4px);
+  box-shadow: -4px 0 0 var(--gold), 0 16px 40px rgba(0,0,0,0.4);
+}
+
+.pi-accent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--gold);
+}
+
+.dark-accent { background: #5a4a5a; }
+.rose-accent { background: var(--terracotta); }
+
+.pi-content { width: 100%; }
+
+.pi-tag {
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 8px;
+}
+
+.premium-item h3 {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--cream);
+  margin-bottom: 10px;
+}
+
+.premium-item p { font-size: 0.85rem; color: var(--text-dim); line-height: 1.65; margin-bottom: 16px; }
+
+.pi-specs {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.pi-specs span { font-size: 0.75rem; color: var(--gold-dim); letter-spacing: 0.04em; }
+
+.pi-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* FOOTER */
+.footer-bar {
+  border-top: 1px solid var(--border);
+  padding-top: 48px;
+  margin-top: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.footer-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--cream);
+}
+
+.footer-logo .logo-icon { color: var(--gold); }
+.footer-logo em { color: var(--gold); font-style: italic; }
+
+.footer-tagline { font-size: 0.9rem; color: var(--text-dim); font-style: italic; }
+
+.footer-links {
+  display: flex;
+  gap: 28px;
+}
+
+.footer-links span {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  cursor: pointer;
+  transition: color 0.25s;
+}
+
+.footer-links span:hover { color: var(--gold); }
+
+.footer-copy { font-size: 0.75rem; color: var(--text-faint); }
+
+/* ===== NAV RIGHT (cart icon + burger) ===== */
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.cart-toggle {
+  position: relative;
+  color: var(--cream);
+  cursor: pointer;
+  transition: color 0.25s;
+  padding: 4px;
+}
+
+.cart-toggle:hover { color: var(--gold); }
+
+.cart-badge {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  background: var(--gold);
+  color: var(--bg);
+  font-size: 0.65rem;
+  font-weight: 700;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+  opacity: 0;
+  transform: scale(0);
+}
+
+.cart-badge.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.cart-badge.bump {
+  animation: badgeBump 0.35s cubic-bezier(0.4,0,0.2,1);
+}
+
+@keyframes badgeBump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+
+/* ===== CART OVERLAY ===== */
+.cart-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 2000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  backdrop-filter: blur(4px);
+}
+
+.cart-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ===== CART SLIDE PANEL ===== */
+.cart-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 420px;
+  max-width: 90vw;
+  height: 100vh;
+  z-index: 2001;
+  background: var(--bg-alt);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  box-shadow: -16px 0 60px rgba(0,0,0,0.5);
+}
+
+.cart-panel.open {
+  transform: translateX(0);
+}
+
+.cart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 28px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.cart-header h2 {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  color: var(--cream);
+}
+
+.cart-close {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 1.3rem;
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s;
+}
+
+.cart-close:hover {
+  background: var(--surface);
+  color: var(--cream);
+}
+
+.cart-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 28px;
+}
+
+.cart-body::-webkit-scrollbar { width: 4px; }
+.cart-body::-webkit-scrollbar-track { background: transparent; }
+.cart-body::-webkit-scrollbar-thumb { background: var(--text-faint); border-radius: 4px; }
+
+/* Cart empty state */
+.cart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+  gap: 12px;
+}
+
+.cart-empty-icon {
+  font-size: 2.5rem;
+  color: var(--gold);
+  opacity: 0.3;
+  margin-bottom: 8px;
+}
+
+.cart-empty p { font-family: var(--font-display); font-size: 1.15rem; color: var(--cream); }
+.cart-empty span { font-size: 0.88rem; color: var(--text-dim); margin-bottom: 16px; }
+
+/* Cart item */
+.cart-item {
+  display: flex;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+  animation: cartItemIn 0.3s ease both;
+}
+
+@keyframes cartItemIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.cart-item-color {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--gold-dim), var(--warm-brown));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  color: var(--cream);
+  font-weight: 700;
+}
+
+.cart-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cart-item-name {
+  font-size: 0.92rem;
+  color: var(--cream);
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cart-item-weight {
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  margin-bottom: 8px;
+}
+
+.cart-item-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.qty-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--cream);
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  font-family: var(--font-body);
+}
+
+.qty-btn:hover { border-color: var(--gold); color: var(--gold); background: var(--surface-2); }
+
+.qty-display {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--cream);
+  min-width: 20px;
+  text-align: center;
+}
+
+.cart-item-price {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--gold);
+  text-align: right;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.cart-item-remove {
+  background: none;
+  border: none;
+  color: var(--text-faint);
+  font-size: 0.72rem;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+  padding: 0;
+}
+
+.cart-item-remove:hover { color: var(--terracotta); }
+
+/* Cart footer */
+.cart-footer {
+  border-top: 1px solid var(--border);
+  padding: 24px 28px;
+  flex-shrink: 0;
+  background: var(--surface);
+}
+
+.cart-summary { margin-bottom: 20px; }
+
+.cart-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 0.88rem;
+  color: var(--text-dim);
+}
+
+.cart-total-row {
+  border-top: 1px solid var(--border);
+  margin-top: 8px;
+  padding-top: 12px;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--cream);
+}
+
+.cart-total-row span:last-child {
+  font-family: var(--font-display);
+  color: var(--gold);
+  font-size: 1.2rem;
+}
+
+.cart-checkout-btn {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.cart-clear-btn {
+  width: 100%;
+  font-size: 0.78rem;
+  color: var(--text-faint);
+  border-color: transparent;
+}
+
+.cart-clear-btn:hover { border-color: var(--terracotta); color: var(--terracotta); }
+
+/* ===== TOAST NOTIFICATIONS ===== */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--surface-2);
+  border: 1px solid var(--border-bright);
+  color: var(--cream);
+  padding: 14px 28px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  z-index: 5000;
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(0.4,0,0.2,1), opacity 0.35s;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  white-space: nowrap;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast.success { border-color: rgba(60,160,80,0.4); }
+.toast.success::before { content: '✓ '; color: #5dc870; }
+
+/* ===== MINI ADD BUTTON (+) ===== */
+.mini-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+}
+
+.mini-add {
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50% !important;
+  font-size: 1.1rem !important;
+  flex-shrink: 0;
+}
+
+.ai-add {
+  margin-left: auto;
+}
+
+/* ===== CHECKOUT PAGE ===== */
+.checkout-layout {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 48px;
+}
+
+.checkout-section {
+  margin-bottom: 36px;
+}
+
+.checkout-section-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--cream);
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-group.full-width { grid-column: 1 / -1; }
+
+.form-group label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.form-input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  padding: 12px 16px;
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.25s;
+}
+
+.form-input:focus { border-color: var(--gold); }
+.form-input::placeholder { color: var(--text-faint); }
+.form-input.error { border-color: var(--terracotta); animation: shakeInput 0.4s ease; }
+
+/* Payment options */
+.payment-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.payment-option {
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 18px;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+
+.payment-option:hover { border-color: var(--border-bright); }
+.payment-option.selected { border-color: var(--gold); background: rgba(212,168,67,0.05); }
+.payment-option input { display: none; }
+
+.po-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.po-icon {
+  font-size: 1.2rem;
+  color: var(--gold);
+}
+
+.po-content span:last-child {
+  font-size: 0.9rem;
+  color: var(--cream);
+}
+
+.checkout-place-btn {
+  width: 100%;
+  padding: 16px;
+  font-size: 1rem;
+  margin-top: 8px;
+}
+
+/* Checkout summary */
+.checkout-summary-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  align-self: flex-start;
+  position: sticky;
+  top: 100px;
+}
+
+.checkout-items {
+  margin-bottom: 20px;
+}
+
+.checkout-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+
+.chk-item-name {
+  font-size: 0.88rem;
+  color: var(--cream);
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chk-item-qty {
+  font-size: 0.78rem;
+  color: var(--text-faint);
+  flex-shrink: 0;
+}
+
+.chk-item-price {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.checkout-totals { margin-top: 16px; }
+
+/* ===== CONFIRMATION PAGE ===== */
+.confirmation-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 80px);
+}
+
+.confirm-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 60px;
+  text-align: center;
+  max-width: 560px;
+  width: 100%;
+  animation: confirmPop 0.5s cubic-bezier(0.175,0.885,0.32,1.275) both;
+}
+
+@keyframes confirmPop {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.confirm-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2d6a40, #3a9a50);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  color: white;
+  margin: 0 auto 24px;
+  box-shadow: 0 8px 30px rgba(60,160,80,0.3);
+}
+
+.confirm-card h2 {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  color: var(--cream);
+  margin-bottom: 10px;
+}
+
+.confirm-order-id {
+  font-size: 0.88rem;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+  margin-bottom: 18px;
+}
+
+.confirm-msg {
+  font-size: 0.95rem;
+  color: var(--text-dim);
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+.confirm-details {
+  text-align: left;
+  background: var(--surface-2);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 28px;
+}
+
+.confirm-detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 0.85rem;
+}
+
+.confirm-detail-row span:first-child { color: var(--text-faint); }
+.confirm-detail-row span:last-child { color: var(--cream); }
+.confirm-detail-row.total { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 12px; }
+.confirm-detail-row.total span:last-child { color: var(--gold); font-family: var(--font-display); font-size: 1.1rem; }
+
+.confirm-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ===== RESPONSIVE ===== */
+
+/* === TABLET (max-width: 900px) === */
+@media (max-width: 900px) {
+  /* Nav */
+  .nav { padding: 16px 24px; }
+  .nav-links { display: none; }
+  .nav-links.open {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    z-index: 999;
+  }
+  .nav-burger { display: flex; z-index: 1001; }
+  .cart-toggle { z-index: 1001; }
+
+  /* Landing */
+  #landing { flex-direction: column; text-align: center; padding: 100px 24px 60px; gap: 40px; }
+  .landing-content { max-width: 100%; }
+  .landing-actions { justify-content: center; }
+  .landing-stats { justify-content: center; flex-wrap: wrap; }
+  .landing-visual { flex: 0 0 auto; }
+  .landing-sub { max-width: 100%; }
+  .float-ring.ring-1, .float-ring.ring-2, .float-ring.ring-3 { display: none; }
+
+  /* Page container */
+  .page-container { padding: 100px 24px 60px; }
+
+  /* About */
+  .about-grid { grid-template-columns: 1fr; gap: 40px; }
+  .about-values { grid-template-columns: 1fr 1fr; }
+  .about-founders { flex-direction: column; gap: 24px; }
+  .founder-img-block { flex-direction: column; text-align: center; }
+  .awards-strip { flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+  /* Classic */
+  .product-showcase { grid-template-columns: 1fr; }
+  .product-hero-card { padding: 28px; }
+
+  /* Artisan */
+  .artisan-layout { grid-template-columns: 1fr; }
+  .artisan-featured { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .artisan-order { flex-direction: column; align-items: flex-start; }
+
+  /* Seasonal */
+  .seasonal-grid { grid-template-columns: 1fr 1fr; }
+
+  /* Premium */
+  .premium-layout { grid-template-columns: 1fr; gap: 32px; }
+  .premium-centerpiece { height: 260px; }
+
+  /* Checkout */
+  .checkout-layout { grid-template-columns: 1fr; }
+  .checkout-summary-section { position: static; }
+
+  /* Footer */
+  .footer-bar { text-align: center; }
+  .footer-links { justify-content: center; flex-wrap: wrap; }
+
+  /* Hide dots */
+  .page-dots { display: none; }
+}
+
+/* === PHONE (max-width: 600px) === */
+@media (max-width: 600px) {
+  /* Typography */
+  .landing-headline { font-size: 2.4rem; }
+  .page-title { font-size: clamp(1.8rem, 6vw, 2.5rem); }
+  .page-subtitle { font-size: 0.9rem; }
+
+  /* Page container tighter padding */
+  .page-container { padding: 90px 16px 48px; }
+
+  /* Landing */
+  #landing { padding: 90px 16px 40px; }
+  .landing-eyebrow { font-size: 0.7rem; }
+  .landing-sub { font-size: 0.9rem; }
+  .landing-actions { flex-direction: column; align-items: center; gap: 10px; }
+  .landing-actions .btn-primary,
+  .landing-actions .btn-ghost { width: 100%; max-width: 280px; }
+  .landing-stats { gap: 16px; }
+  .stat-num { font-size: 1.4rem; }
+  .stat-label { font-size: 0.68rem; }
+  .stat-div { height: 30px; }
+
+  .biscuit-showcase { transform: scale(0.8); }
+
+  /* About */
+  .about-grid { gap: 28px; }
+  .about-values { grid-template-columns: 1fr; }
+  .about-story { gap: 16px; }
+  .story-block { grid-template-columns: 60px 1fr; gap: 12px; }
+  .story-year { font-size: 0.85rem; }
+  .value-card { padding: 20px; }
+  .value-icon { font-size: 1.4rem; }
+  .value-card h3 { font-size: 1rem; }
+  .founder-shape { width: 72px; height: 72px; }
+  .founder-initials { font-size: 1rem; }
+  .founder-quote p { font-size: 0.95rem; }
+  .awards-strip { flex-direction: column; gap: 10px; }
+  .award { font-size: 0.75rem; white-space: normal; text-align: center; }
+
+  /* Classic products */
+  .product-hero-card { padding: 20px; }
+  .product-visual { margin-bottom: 16px; }
+  .product-biscuit-art { transform: scale(0.75); }
+  .product-mini-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mini-card { padding: 14px; }
+  .mini-card h4 { font-size: 0.85rem; }
+  .mini-card p { font-size: 0.72rem; }
+  .product-fact-strip { flex-direction: column; }
+  .fact { border-right: none; border-bottom: 1px solid var(--border); padding: 16px; }
+  .fact:last-child { border-bottom: none; }
+  .fact strong { font-size: 1.4rem; }
+
+  /* Artisan */
+  .artisan-featured { grid-template-columns: 1fr; }
+  .artisan-card { padding: 20px; }
+  .artisan-card h3 { font-size: 1.05rem; }
+  .ac-visual { height: 60px; }
+  .arc-biscuit { width: 70px; height: 70px; }
+  .artisan-item { padding: 14px 12px; gap: 10px; }
+  .ai-info h4 { font-size: 0.82rem; }
+  .ai-info p { font-size: 0.72rem; }
+  .ai-price { font-size: 0.88rem; }
+  .artisan-order { padding: 14px 12px; }
+  .artisan-order p { font-size: 0.78rem; }
+
+  /* Seasonal */
+  .seasonal-grid { grid-template-columns: 1fr; gap: 16px; }
+  .season-card { padding: 22px; }
+  .season-icon { font-size: 2rem; }
+  .season-card h3 { font-size: 1.1rem; }
+  .season-details { flex-wrap: wrap; gap: 6px; }
+  .season-details span { font-size: 0.68rem; }
+  .season-price-row { flex-wrap: wrap; gap: 10px; }
+  .subscribe-box { padding: 24px 16px; }
+  .subscribe-form { flex-direction: column; }
+
+  /* Premium */
+  .premium-centerpiece { height: 200px; }
+  .premium-glow-orb { width: 180px; height: 180px; }
+  .tin-lid { width: 130px; height: 40px; }
+  .tin-body { width: 130px; height: 100px; }
+  .premium-item { padding: 20px; }
+  .pi-specs { flex-wrap: wrap; gap: 6px; }
+  .pi-specs span { font-size: 0.68rem; }
+  .pi-price-row { flex-wrap: wrap; gap: 10px; }
+
+  /* Checkout */
+  .form-grid { grid-template-columns: 1fr; }
+  .form-group.full-width { grid-column: auto; }
+  .form-input { padding: 10px 14px; font-size: 0.85rem; }
+  .checkout-summary-section { padding: 20px; }
+  .checkout-place-btn { padding: 14px; }
+
+  /* Confirmation */
+  .confirm-card { padding: 32px 20px; }
+  .confirm-card h2 { font-size: 1.4rem; }
+  .confirm-icon { width: 64px; height: 64px; font-size: 1.7rem; }
+  .confirm-actions { flex-direction: column; }
+  .confirm-actions .btn-primary,
+  .confirm-actions .btn-ghost { width: 100%; }
+
+  /* Cart panel full width */
+  .cart-panel { width: 100vw; max-width: 100vw; }
+  .cart-header { padding: 20px; }
+  .cart-body { padding: 16px 20px; }
+  .cart-footer { padding: 20px; }
+  .cart-item-name { font-size: 0.85rem; }
+
+  /* Footer */
+  .footer-links { gap: 12px; flex-direction: column; }
+  .footer-tagline { font-size: 0.85rem; }
+  .footer-copy { font-size: 0.72rem; }
+
+  /* Toast */
+  .toast { font-size: 0.8rem; padding: 12px 20px; }
+}
+
+/* === VERY SMALL SCREENS (max-width: 380px) === */
+@media (max-width: 380px) {
+  .landing-headline { font-size: 2rem; }
+  .page-title { font-size: 1.6rem; }
+  .product-mini-grid { grid-template-columns: 1fr; }
+  .btn-primary, .btn-ghost { font-size: 0.78rem; padding: 10px 20px; }
+  .nav { padding: 14px 16px; }
+  .page-container { padding: 80px 12px 40px; }
+  #landing { padding: 80px 12px 32px; }
+  .season-card { padding: 18px; }
+  .artisan-card { padding: 16px; }
+  .premium-item { padding: 16px; }
+  .confirm-card { padding: 24px 16px; }
+  .stat-num { font-size: 1.2rem; }
+  .stat-div { display: none; }
+  .landing-stats { gap: 12px; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ===== NAVIGATION ===== -->
+<nav class="nav" id="nav">
+  <div class="nav-logo">
+    <span class="logo-icon">◈</span>
+    <span class="logo-text">Crumble <em>&amp;</em> Co.</span>
+  </div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#landing" class="nav-link active" data-page="landing">Home</a></li>
+    <li><a href="#about" class="nav-link" data-page="about">Our Story</a></li>
+    <li><a href="#classic" class="nav-link" data-page="classic">Classic Range</a></li>
+    <li><a href="#artisan" class="nav-link" data-page="artisan">Artisan</a></li>
+    <li><a href="#seasonal" class="nav-link" data-page="seasonal">Seasonal</a></li>
+    <li><a href="#premium" class="nav-link" data-page="premium">Premium</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="cart-toggle" id="cartToggle" title="Open Bag">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <path d="M16 10a4 4 0 01-8 0"/>
+      </svg>
+      <span class="cart-badge" id="cartBadge">0</span>
+    </div>
+    <div class="nav-burger" id="navBurger">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== CART OVERLAY ===== -->
+<div class="cart-overlay" id="cartOverlay"></div>
+
+<!-- ===== CART SLIDE PANEL ===== -->
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-header">
+    <h2>Your Bag</h2>
+    <button class="cart-close" id="cartClose">✕</button>
+  </div>
+  <div class="cart-body" id="cartBody">
+    <!-- Dynamic cart items -->
+    <div class="cart-empty" id="cartEmpty">
+      <div class="cart-empty-icon">◈</div>
+      <p>Your bag is empty</p>
+      <span>Browse our collections to add delicious biscuits.</span>
+      <button class="btn-primary small-btn" onclick="navigateTo('classic'); window.CartEngine.closeCart();">Start Shopping</button>
+    </div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none;">
+    <div class="cart-summary">
+      <div class="cart-row"><span>Subtotal</span><span id="cartSubtotal">₹0</span></div>
+      <div class="cart-row"><span>Shipping</span><span id="cartShipping">Free</span></div>
+      <div class="cart-row"><span>GST (18%)</span><span id="cartGst">₹0</span></div>
+      <div class="cart-row cart-total-row"><span>Total</span><span id="cartTotal">₹0</span></div>
+    </div>
+    <button class="btn-primary cart-checkout-btn" id="cartCheckoutBtn">Proceed to Checkout</button>
+    <button class="btn-ghost small-btn cart-clear-btn" id="cartClearBtn">Clear Bag</button>
+  </div>
+</div>
+
+<!-- ===== TOAST NOTIFICATION ===== -->
+<div class="toast" id="toast"></div>
+
+<!-- ===== PAGE 0: LANDING ===== -->
+<section class="page active" id="landing">
+  <div class="landing-bg">
+    <div class="crumb crumb-1"></div>
+    <div class="crumb crumb-2"></div>
+    <div class="crumb crumb-3"></div>
+    <div class="crumb crumb-4"></div>
+    <div class="crumb crumb-5"></div>
+    <div class="crumb crumb-6"></div>
+    <div class="float-ring ring-1"></div>
+    <div class="float-ring ring-2"></div>
+    <div class="float-ring ring-3"></div>
+  </div>
+  <div class="landing-content">
+    <div class="landing-eyebrow">
+      <span class="line"></span>
+      <span>Est. 1987 · Kolkata, India</span>
+      <span class="line"></span>
+    </div>
+    <h1 class="landing-headline">
+      <span class="line-reveal">Baked with</span>
+      <span class="line-reveal italic">soul,</span>
+      <span class="line-reveal">shared with</span>
+      <span class="line-reveal italic gold">love.</span>
+    </h1>
+    <p class="landing-sub">Handcrafted artisan biscuits made from heritage recipes, the finest ingredients, and decades of golden expertise.</p>
+    <div class="landing-actions">
+      <button class="btn-primary" onclick="navigateTo('about')">Discover Our Story</button>
+      <button class="btn-ghost" onclick="navigateTo('classic')">Shop Now →</button>
+    </div>
+    <div class="landing-stats">
+      <div class="stat"><span class="stat-num">38+</span><span class="stat-label">Years of Craft</span></div>
+      <div class="stat-div"></div>
+      <div class="stat"><span class="stat-num">60+</span><span class="stat-label">Unique Flavors</span></div>
+      <div class="stat-div"></div>
+      <div class="stat"><span class="stat-num">5M+</span><span class="stat-label">Happy Bites Daily</span></div>
+    </div>
+  </div>
+  <div class="landing-visual">
+    <div class="biscuit-showcase">
+      <div class="biscuit-plate">
+        <div class="plate-glow"></div>
+        <div class="biscuit-stack">
+          <div class="biscuit b1"><div class="biscuit-texture"></div><div class="biscuit-dots"></div></div>
+          <div class="biscuit b2"><div class="biscuit-texture"></div><div class="biscuit-dots"></div></div>
+          <div class="biscuit b3"><div class="biscuit-texture"></div><div class="biscuit-dots"></div></div>
+        </div>
+        <div class="crumbs-scatter">
+          <div class="tiny-crumb tc1"></div>
+          <div class="tiny-crumb tc2"></div>
+          <div class="tiny-crumb tc3"></div>
+          <div class="tiny-crumb tc4"></div>
+          <div class="tiny-crumb tc5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint"><span>scroll</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- ===== PAGE 1: ABOUT ===== -->
+<section class="page" id="about">
+  <div class="about-bg-pattern"></div>
+  <div class="page-container">
+    <div class="about-header">
+      <div class="section-tag">Our Story</div>
+      <h2 class="page-title">Crafting joy, <br><em>one biscuit at a time.</em></h2>
+    </div>
+    <div class="about-grid">
+      <div class="about-story">
+        <div class="story-block"><div class="story-year">1987</div><p>Founded in the heart of Kolkata by master baker <strong>Ramesh Agarwal</strong>, Crumble &amp; Co. began as a tiny roadside stall with a single iron oven and an obsession for perfection.</p></div>
+        <div class="story-block"><div class="story-year">2001</div><p>Expanded across Bengal with 12 signature flavors. The iconic <em>Ghee Butter Crunch</em> was born, winning the National Food Excellence Award and launching us onto the national stage.</p></div>
+        <div class="story-block"><div class="story-year">2015</div><p>Modern facility opened in Durgapur, marrying heritage recipes with food-grade precision. No artificial preservatives, ever. Every batch is still taste-tested by family.</p></div>
+        <div class="story-block highlight"><div class="story-year">Today</div><p>Distributed across 18 states in India, exported to 6 countries. Still baking with the same soul — just a much bigger oven.</p></div>
+      </div>
+      <div class="about-values">
+        <div class="value-card"><div class="value-icon">⬡</div><h3>Pure Ingredients</h3><p>No artificial colours. No hidden additives. Every recipe traces back to grandmother's kitchen wisdom.</p></div>
+        <div class="value-card"><div class="value-icon">◎</div><h3>Heritage Process</h3><p>Slow-baked at precise temperatures. Our signature crunch isn't rushed — it's earned over time.</p></div>
+        <div class="value-card"><div class="value-icon">◈</div><h3>Community First</h3><p>Employing 400+ local artisans. Sourcing wheat directly from Punjabi farmers. Every purchase powers a chain of goodwill.</p></div>
+        <div class="value-card"><div class="value-icon">✦</div><h3>Zero Compromise</h3><p>Rejected batches are never repacked. If it doesn't meet the standard, it feeds our local animal shelters.</p></div>
+      </div>
+    </div>
+    <div class="about-founders">
+      <div class="founder-img-block">
+        <div class="founder-shape"><div class="founder-initials">RA</div></div>
+        <div class="founder-quote"><p>"A biscuit is not just a snack. It is a memory. We bake memories."</p><cite>— Ramesh Agarwal, Founder</cite></div>
+      </div>
+      <div class="awards-strip">
+        <div class="award">🏆 National Food Excellence Award 2001</div>
+        <div class="award">⭐ Best Heritage Brand — India Food Summit 2019</div>
+        <div class="award">🌿 Certified Sustainable Manufacturer 2022</div>
+        <div class="award">🥇 FSSAI 5-Star Rating — 2023</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PAGE 2: CLASSIC RANGE ===== -->
+<section class="page" id="classic">
+  <div class="product-bg classic-bg"></div>
+  <div class="page-container">
+    <div class="product-header">
+      <div class="section-tag">Product Range 01</div>
+      <h2 class="page-title">Classic <em>Collection</em></h2>
+      <p class="page-subtitle">Timeless recipes. Unforgettable taste. The biscuits that started it all.</p>
+    </div>
+    <div class="product-showcase">
+      <div class="product-hero-card classic-hero">
+        <div class="product-badge">Bestseller</div>
+        <div class="product-visual">
+          <div class="product-biscuit-art classic-art">
+            <div class="art-biscuit ab1"><div class="ab-pattern"></div></div>
+            <div class="art-biscuit ab2"><div class="ab-pattern"></div></div>
+            <div class="art-biscuit ab3"><div class="ab-pattern"></div></div>
+          </div>
+        </div>
+        <div class="product-info">
+          <h3>Ghee Butter Crunch</h3>
+          <p class="product-desc">Our original 1987 recipe. Pure desi ghee, stone-ground wheat, a whisper of cardamom. Crisp, rich, and deeply satisfying.</p>
+          <div class="product-tags"><span>Pure Ghee</span><span>No Preservatives</span><span>Classic</span></div>
+          <div class="product-price-row">
+            <span class="price">₹85 <small>/200g</small></span>
+            <button class="btn-add" data-id="ghee-butter" data-name="Ghee Butter Crunch" data-price="85" data-weight="200g">Add to Bag</button>
+          </div>
+        </div>
+      </div>
+      <div class="product-mini-grid">
+        <div class="mini-card">
+          <div class="mini-art" style="background: var(--warm-brown)"></div>
+          <h4>Coconut Crisps</h4>
+          <p>Toasted coconut, jaggery sweetness</p>
+          <div class="mini-bottom"><span class="mini-price">₹70</span><button class="btn-add mini-add" data-id="coconut-crisps" data-name="Coconut Crisps" data-price="70" data-weight="150g">+</button></div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-art" style="background: var(--gold)"></div>
+          <h4>Marie Gold</h4>
+          <p>Light, airy, perfect with chai</p>
+          <div class="mini-bottom"><span class="mini-price">₹55</span><button class="btn-add mini-add" data-id="marie-gold" data-name="Marie Gold" data-price="55" data-weight="200g">+</button></div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-art" style="background: var(--cream-dark)"></div>
+          <h4>Sesame Thins</h4>
+          <p>Nutty, crunchy, guilt-free</p>
+          <div class="mini-bottom"><span class="mini-price">₹65</span><button class="btn-add mini-add" data-id="sesame-thins" data-name="Sesame Thins" data-price="65" data-weight="150g">+</button></div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-art" style="background: var(--terracotta)"></div>
+          <h4>Multigrain Rounds</h4>
+          <p>5 grains, wholesome crunch</p>
+          <div class="mini-bottom"><span class="mini-price">₹90</span><button class="btn-add mini-add" data-id="multigrain-rounds" data-name="Multigrain Rounds" data-price="90" data-weight="200g">+</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="product-fact-strip">
+      <div class="fact"><strong>200°C</strong><span>Baking temp, always consistent</span></div>
+      <div class="fact"><strong>12 min</strong><span>Per batch, never rushed</span></div>
+      <div class="fact"><strong>0%</strong><span>Artificial colours or flavours</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PAGE 3: ARTISAN ===== -->
+<section class="page" id="artisan">
+  <div class="product-bg artisan-bg"></div>
+  <div class="page-container">
+    <div class="product-header">
+      <div class="section-tag">Product Range 02</div>
+      <h2 class="page-title">Artisan <em>Series</em></h2>
+      <p class="page-subtitle">Small-batch, hand-finished biscuits inspired by Indian regional flavors and global techniques.</p>
+    </div>
+    <div class="artisan-layout">
+      <div class="artisan-featured">
+        <div class="artisan-card ac-1">
+          <div class="ac-glow"></div>
+          <div class="ac-number">A01</div>
+          <div class="ac-visual"><div class="artisan-biscuit-art"><div class="arc-biscuit"></div></div></div>
+          <h3>Kashmiri Saffron Shortbread</h3>
+          <p>Hand-rolled. Infused with Grade-A Kashmiri saffron threads and rose water. Each piece is a luxury experience.</p>
+          <div class="ac-tags"><span>Limited Batch</span><span>Saffron</span></div>
+          <div class="ac-price-row"><span class="price gold-text">₹220 <small>/100g</small></span><button class="btn-add gold-btn" data-id="saffron-shortbread" data-name="Kashmiri Saffron Shortbread" data-price="220" data-weight="100g">Add to Bag</button></div>
+        </div>
+        <div class="artisan-card ac-2">
+          <div class="ac-glow green-glow"></div>
+          <div class="ac-number">A02</div>
+          <div class="ac-visual"><div class="artisan-biscuit-art green-art"><div class="arc-biscuit green-biscuit"></div></div></div>
+          <h3>Matcha &amp; Pistachio Wafers</h3>
+          <p>Japanese ceremonial matcha meets Irani pistachios. Delicately crisp with an earthy, nutty finish.</p>
+          <div class="ac-tags"><span>Exotic</span><span>Fusion</span></div>
+          <div class="ac-price-row"><span class="price">₹190 <small>/100g</small></span><button class="btn-add" data-id="matcha-pistachio" data-name="Matcha & Pistachio Wafers" data-price="190" data-weight="100g">Add to Bag</button></div>
+        </div>
+      </div>
+      <div class="artisan-list">
+        <div class="artisan-item" data-id="pepper-crackers" data-name="Malabar Black Pepper Crackers" data-price="150" data-weight="120g">
+          <div class="ai-dot terracotta-dot"></div>
+          <div class="ai-info"><h4>Malabar Black Pepper Crackers</h4><p>Sourced from Kerala estates. Bold, sharp, pairs with aged cheese.</p></div>
+          <span class="ai-price">₹150</span>
+          <button class="btn-add mini-add ai-add">+</button>
+        </div>
+        <div class="artisan-item" data-id="dryfruit-biscotti" data-name="Rajasthani Dry Fruit Biscotti" data-price="175" data-weight="100g">
+          <div class="ai-dot gold-dot"></div>
+          <div class="ai-info"><h4>Rajasthani Dry Fruit Biscotti</h4><p>Almonds, dates, figs. Twice-baked Italian technique, Rajasthani soul.</p></div>
+          <span class="ai-price">₹175</span>
+          <button class="btn-add mini-add ai-add">+</button>
+        </div>
+        <div class="artisan-item" data-id="choc-salt-thins" data-name="Dark Chocolate Sea Salt Thins" data-price="200" data-weight="100g">
+          <div class="ai-dot brown-dot"></div>
+          <div class="ai-info"><h4>Dark Chocolate Sea Salt Thins</h4><p>70% cacao Belgian chocolate, Himalayan pink salt finish.</p></div>
+          <span class="ai-price">₹200</span>
+          <button class="btn-add mini-add ai-add">+</button>
+        </div>
+        <div class="artisan-item" data-id="tahini-honey" data-name="Tahini Honey Rounds" data-price="160" data-weight="80g">
+          <div class="ai-dot cream-dot"></div>
+          <div class="ai-info"><h4>Tahini Honey Rounds</h4><p>Middle Eastern sesame paste, raw forest honey, turmeric glow.</p></div>
+          <span class="ai-price">₹160</span>
+          <button class="btn-add mini-add ai-add">+</button>
+        </div>
+        <div class="artisan-item" data-id="gulkand-rose" data-name="Gulkand Rose Crèmes" data-price="180" data-weight="100g">
+          <div class="ai-dot rose-dot"></div>
+          <div class="ai-info"><h4>Gulkand Rose Crèmes</h4><p>Cream-sandwiched with gulkand rose jam. Perfumed, delicate, divine.</p></div>
+          <span class="ai-price">₹180</span>
+          <button class="btn-add mini-add ai-add">+</button>
+        </div>
+        <div class="artisan-order">
+          <p>All artisan batches ship fresh, baked to order within 48 hours.</p>
+          <button class="btn-primary small-btn" data-id="artisan-box" data-name="Artisan Sampler Box (6 pcs)" data-price="699" data-weight="500g" data-box="true">Order Artisan Box — ₹699</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PAGE 4: SEASONAL ===== -->
+<section class="page" id="seasonal">
+  <div class="product-bg seasonal-bg"></div>
+  <div class="page-container">
+    <div class="product-header">
+      <div class="section-tag">Product Range 03</div>
+      <h2 class="page-title">Seasonal <em>Editions</em></h2>
+      <p class="page-subtitle">Flavors that follow the Indian calendar. Celebrate every festival with something special.</p>
+    </div>
+    <div class="seasonal-grid">
+      <div class="season-card sc-diwali">
+        <div class="season-tag active-season">Available Now</div>
+        <div class="season-icon">🪔</div>
+        <h3>Diwali Mithai Box</h3>
+        <p>Saffron kesar, besan laddoo-inspired crumbles, rose petal shortbread — a festival in a tin.</p>
+        <div class="season-details"><span>Limited Edition Tin</span><span>Gift-Wrapped</span><span>8 Varieties</span></div>
+        <div class="season-price-row">
+          <span class="price">₹499 <small>/500g tin</small></span>
+          <button class="btn-add" data-id="diwali-box" data-name="Diwali Mithai Box" data-price="499" data-weight="500g">Pre-Order</button>
+        </div>
+      </div>
+      <div class="season-card sc-holi">
+        <div class="season-tag coming-soon">Coming March</div>
+        <div class="season-icon">🎨</div>
+        <h3>Holi Color Biscuits</h3>
+        <p>Naturally colored with beet, turmeric, and spinach. Vivid, fun, and completely edible.</p>
+        <div class="season-details"><span>Natural Colours</span><span>Kid-Friendly</span><span>12-piece box</span></div>
+        <div class="season-price-row">
+          <span class="price">₹199 <small>/box</small></span>
+          <button class="btn-ghost small-btn notify-btn" data-product="Holi Color Biscuits">Notify Me</button>
+        </div>
+      </div>
+      <div class="season-card sc-eid">
+        <div class="season-tag coming-soon">Coming April</div>
+        <div class="season-icon">🌙</div>
+        <h3>Eid Baklava Biscuits</h3>
+        <p>Filo-inspired layered biscuits with rose, pistachio, and honey glaze.</p>
+        <div class="season-details"><span>Middle-Eastern Fusion</span><span>Halal Certified</span><span>Premium Box</span></div>
+        <div class="season-price-row">
+          <span class="price">₹380 <small>/250g</small></span>
+          <button class="btn-ghost small-btn notify-btn" data-product="Eid Baklava Biscuits">Notify Me</button>
+        </div>
+      </div>
+      <div class="season-card sc-monsoon">
+        <div class="season-tag">July-Sept</div>
+        <div class="season-icon">🌧️</div>
+        <h3>Monsoon Chai Crackers</h3>
+        <p>Masala chai-spiced crisp crackers — the ultimate companion for a rainy Bengal afternoon.</p>
+        <div class="season-details"><span>Chai Companion</span><span>Spiced</span><span>Seasonal Tin</span></div>
+        <div class="season-price-row">
+          <span class="price">₹120 <small>/150g</small></span>
+          <button class="btn-ghost small-btn notify-btn" data-product="Monsoon Chai Crackers">Notify Me</button>
+        </div>
+      </div>
+    </div>
+    <div class="seasonal-subscribe">
+      <div class="subscribe-box">
+        <h3>Never Miss a Season</h3>
+        <p>Join 45,000+ biscuit lovers who get early access to every seasonal drop.</p>
+        <div class="subscribe-form">
+          <input type="email" placeholder="your@email.com" class="email-input" />
+          <button class="btn-primary subscribe-btn">Subscribe</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PAGE 5: PREMIUM ===== -->
+<section class="page" id="premium">
+  <div class="product-bg premium-bg"></div>
+  <div class="page-container">
+    <div class="product-header">
+      <div class="section-tag">Product Range 04</div>
+      <h2 class="page-title">Premium <em>Reserve</em></h2>
+      <p class="page-subtitle">The pinnacle of our craft. Reserved for those who believe a biscuit can be extraordinary.</p>
+    </div>
+    <div class="premium-layout">
+      <div class="premium-centerpiece">
+        <div class="premium-glow-orb"></div>
+        <div class="premium-tin">
+          <div class="tin-lid"><div class="tin-logo">C&C</div><div class="tin-ornament">◈</div></div>
+          <div class="tin-body"></div>
+        </div>
+        <div class="premium-ribbon">Reserve Collection 2025</div>
+      </div>
+      <div class="premium-products">
+        <div class="premium-item pi-gold">
+          <div class="pi-accent"></div>
+          <div class="pi-content">
+            <div class="pi-tag">01</div>
+            <h3>24K Gold Butter Biscuit</h3>
+            <p>Brushed with edible 24K gold leaf. Pure unsalted cultured butter, fleur de sel from Brittany.</p>
+            <div class="pi-specs"><span>✦ Edible Gold Leaf</span><span>✦ Hand-Painted</span><span>✦ Individual Box</span></div>
+            <div class="pi-price-row"><span class="price gold-text">₹450 <small>/piece</small></span><button class="btn-add gold-btn" data-id="gold-biscuit" data-name="24K Gold Butter Biscuit" data-price="450" data-weight="1pc">Add to Bag</button></div>
+          </div>
+        </div>
+        <div class="premium-item pi-dark">
+          <div class="pi-accent dark-accent"></div>
+          <div class="pi-content">
+            <div class="pi-tag">02</div>
+            <h3>Truffle Parmesan Crackers</h3>
+            <p>Aged Parmigiano-Reggiano, imported Italian black truffle. Savory luxury at its most refined.</p>
+            <div class="pi-specs"><span>✦ Aged Cheese</span><span>✦ Real Truffle</span><span>✦ 8-piece set</span></div>
+            <div class="pi-price-row"><span class="price">₹650 <small>/box</small></span><button class="btn-add" data-id="truffle-parmesan" data-name="Truffle Parmesan Crackers" data-price="650" data-weight="8pc box">Add to Bag</button></div>
+          </div>
+        </div>
+        <div class="premium-item pi-rose">
+          <div class="pi-accent rose-accent"></div>
+          <div class="pi-content">
+            <div class="pi-tag">03</div>
+            <h3>Single-Origin Cacao Wafers</h3>
+            <p>Cacao sourced from a single estate in Tamil Nadu. The true taste of Indian terroir.</p>
+            <div class="pi-specs"><span>✦ Single-Origin</span><span>✦ 70% Cacao</span><span>✦ Estate-Sourced</span></div>
+            <div class="pi-price-row"><span class="price">₹380 <small>/50g</small></span><button class="btn-add" data-id="cacao-wafers" data-name="Single-Origin Cacao Wafers" data-price="380" data-weight="50g">Add to Bag</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bar">
+      <div class="footer-logo"><span class="logo-icon">◈</span><span class="logo-text">Crumble <em>&amp;</em> Co.</span></div>
+      <p class="footer-tagline">Baking memories since 1987.</p>
+      <div class="footer-links"><span>Privacy</span><span>Wholesale</span><span>Careers</span><span>Contact</span></div>
+      <p class="footer-copy">© 2025 Crumble & Co. All rights reserved. Kolkata, India.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PAGE 6: CHECKOUT ===== -->
+<section class="page" id="checkout">
+  <div class="page-container">
+    <div class="product-header">
+      <div class="section-tag">Checkout</div>
+      <h2 class="page-title">Complete your <em>order.</em></h2>
+    </div>
+    <div class="checkout-layout">
+      <div class="checkout-form-section">
+        <div class="checkout-section">
+          <h3 class="checkout-section-title">1. Shipping Details</h3>
+          <div class="form-grid">
+            <div class="form-group"><label>Full Name</label><input type="text" class="form-input" id="chkName" placeholder="Ananya Sharma" /></div>
+            <div class="form-group"><label>Phone</label><input type="tel" class="form-input" id="chkPhone" placeholder="+91 98765 43210" /></div>
+            <div class="form-group full-width"><label>Address</label><input type="text" class="form-input" id="chkAddress" placeholder="42, Park Street, Kolkata" /></div>
+            <div class="form-group"><label>City</label><input type="text" class="form-input" id="chkCity" placeholder="Kolkata" /></div>
+            <div class="form-group"><label>PIN Code</label><input type="text" class="form-input" id="chkPin" placeholder="700016" /></div>
+          </div>
+        </div>
+        <div class="checkout-section">
+          <h3 class="checkout-section-title">2. Payment Method</h3>
+          <div class="payment-options">
+            <label class="payment-option selected"><input type="radio" name="payment" value="upi" checked /><div class="po-content"><span class="po-icon">◉</span><span>UPI / Google Pay</span></div></label>
+            <label class="payment-option"><input type="radio" name="payment" value="card" /><div class="po-content"><span class="po-icon">▭</span><span>Credit / Debit Card</span></div></label>
+            <label class="payment-option"><input type="radio" name="payment" value="cod" /><div class="po-content"><span class="po-icon">₹</span><span>Cash on Delivery</span></div></label>
+          </div>
+        </div>
+        <button class="btn-primary checkout-place-btn" id="placeOrderBtn">Place Order</button>
+      </div>
+      <div class="checkout-summary-section">
+        <h3 class="checkout-section-title">Order Summary</h3>
+        <div class="checkout-items" id="checkoutItems"></div>
+        <div class="checkout-totals">
+          <div class="cart-row"><span>Subtotal</span><span id="chkSubtotal">₹0</span></div>
+          <div class="cart-row"><span>Shipping</span><span id="chkShipping">Free</span></div>
+          <div class="cart-row"><span>GST (18%)</span><span id="chkGst">₹0</span></div>
+          <div class="cart-row cart-total-row"><span>Total</span><span id="chkTotal">₹0</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PAGE 7: ORDER CONFIRMATION ===== -->
+<section class="page" id="confirmation">
+  <div class="page-container confirmation-page">
+    <div class="confirm-card">
+      <div class="confirm-icon">✓</div>
+      <h2>Order Placed Successfully!</h2>
+      <p class="confirm-order-id" id="confirmOrderId">Order #CC-000000</p>
+      <p class="confirm-msg">Thank you for choosing Crumble &amp; Co.! Your handcrafted biscuits are being packed with love and will be shipped within 48 hours.</p>
+      <div class="confirm-details" id="confirmDetails"></div>
+      <div class="confirm-actions">
+        <button class="btn-primary" onclick="navigateTo('landing')">Back to Home</button>
+        <button class="btn-ghost" onclick="navigateTo('classic')">Continue Shopping</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PAGE INDICATOR ===== -->
+<div class="page-dots" id="pageDots">
+  <div class="dot active" data-page="landing"></div>
+  <div class="dot" data-page="about"></div>
+  <div class="dot" data-page="classic"></div>
+  <div class="dot" data-page="artisan"></div>
+  <div class="dot" data-page="seasonal"></div>
+  <div class="dot" data-page="premium"></div>
+</div>
+
+<script>
+// ===== CRUMBLE & CO — FULL APP WITH CART ENGINE =====
+(function() {
+  'use strict';
+
+  // ==============================
+  //  PAGE NAVIGATION SYSTEM
+  // ==============================
+  const mainPages = ['landing', 'about', 'classic', 'artisan', 'seasonal', 'premium'];
+  const allPages = [...mainPages, 'checkout', 'confirmation'];
+  let currentPage = 'landing';
+  let isTransitioning = false;
+
+  function navigateTo(pageId) {
+    if (!pageId || currentPage === pageId || isTransitioning) return;
+    if (!allPages.includes(pageId)) return;
+
+    isTransitioning = true;
+
+    const prevPage = document.getElementById(currentPage);
+    if (prevPage) {
+      prevPage.style.animation = 'none';
+      prevPage.classList.remove('active');
+      void prevPage.offsetWidth;
+      prevPage.style.animation = '';
+    }
+
+    const nextPage = document.getElementById(pageId);
+    if (nextPage) {
+      nextPage.classList.add('active');
+      nextPage.scrollTop = 0;
+      window.scrollTo(0, 0);
+    }
+
+    currentPage = pageId;
+    updateNav(pageId);
+    updateDots(pageId);
+
+    setTimeout(() => runPageAnimations(pageId), 150);
+    setTimeout(() => { isTransitioning = false; }, 700);
+  }
+
+  window.navigateTo = navigateTo;
+
+  function updateNav(pageId) {
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.classList.toggle('active', link.dataset.page === pageId);
+    });
+  }
+
+  function updateDots(pageId) {
+    document.querySelectorAll('.dot').forEach(dot => {
+      dot.classList.toggle('active', dot.dataset.page === pageId);
+    });
+  }
+
+  // Page entrance animations
+  function runPageAnimations(pageId) {
+    switch(pageId) {
+      case 'about':
+        staggerElements('.value-card', 'translateY(24px)', 'translateY(0)', 100);
+        staggerElements('.story-block', 'translateX(-20px)', 'translateX(0)', 80);
+        break;
+      case 'classic':
+        staggerElements('.mini-card', 'translateY(20px)', 'translateY(0)', 100);
+        animateElement('.product-hero-card', 'translateY(20px)', 'translateY(0)', 0);
+        break;
+      case 'artisan':
+        staggerElements('.artisan-card', 'translateY(20px)', 'translateY(0)', 120);
+        staggerElements('.artisan-item', 'translateX(-16px)', 'translateX(0)', 60);
+        break;
+      case 'seasonal':
+        staggerElements('.season-card', 'scale(0.95) translateY(20px)', 'scale(1) translateY(0)', 100);
+        break;
+      case 'premium':
+        staggerElements('.premium-item', 'translateX(-20px)', 'translateX(0)', 150);
+        animateElement('.premium-tin', 'scale(0.85)', 'scale(1)', 0);
+        break;
+      case 'checkout':
+        CartEngine.renderCheckoutSummary();
+        break;
+      case 'confirmation':
+        animateElement('.confirm-card', 'scale(0.85)', 'scale(1)', 0);
+        break;
+    }
+  }
+
+  function staggerElements(selector, fromT, toT, staggerMs) {
+    document.querySelectorAll(selector).forEach((el, i) => {
+      el.style.opacity = '0';
+      el.style.transform = fromT;
+      el.style.transition = 'none';
+      setTimeout(() => {
+        el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        el.style.opacity = '1';
+        el.style.transform = toT;
+        setTimeout(() => { el.style.transition = ''; el.style.opacity = ''; el.style.transform = ''; }, 600);
+      }, 100 + i * staggerMs);
+    });
+  }
+
+  function animateElement(selector, fromT, toT, delay) {
+    const el = document.querySelector(selector);
+    if (!el) return;
+    el.style.opacity = '0'; el.style.transform = fromT; el.style.transition = 'none';
+    setTimeout(() => {
+      el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+      el.style.opacity = '1'; el.style.transform = toT;
+      setTimeout(() => { el.style.transition = ''; el.style.opacity = ''; el.style.transform = ''; }, 700);
+    }, delay);
+  }
+
+  // Nav links
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      navigateTo(link.dataset.page);
+      closeMobileNav();
+    });
+  });
+
+  document.querySelector('.nav-logo').addEventListener('click', () => navigateTo('landing'));
+
+  document.querySelectorAll('.dot').forEach(dot => {
+    dot.addEventListener('click', () => navigateTo(dot.dataset.page));
+  });
+
+  // Mobile nav
+  const burger = document.getElementById('navBurger');
+  const navLinksEl = document.getElementById('navLinks');
+
+  burger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    navLinksEl.classList.toggle('open');
+    updateBurgerIcon();
+  });
+
+  function updateBurgerIcon() {
+    const spans = burger.querySelectorAll('span');
+    if (navLinksEl.classList.contains('open')) {
+      spans[0].style.transform = 'rotate(45deg) translate(4px, 5px)';
+      spans[1].style.opacity = '0';
+      spans[2].style.transform = 'rotate(-45deg) translate(4px, -5px)';
+    } else {
+      spans.forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
+    }
+  }
+
+  function closeMobileNav() {
+    navLinksEl.classList.remove('open');
+    updateBurgerIcon();
+  }
+
+  // Scroll nav shrink
+  window.addEventListener('scroll', () => {
+    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  // Keyboard nav
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'Escape') { CartEngine.closeCart(); return; }
+    const idx = mainPages.indexOf(currentPage);
+    if (idx === -1) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); if (idx < mainPages.length - 1) navigateTo(mainPages[idx + 1]); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); if (idx > 0) navigateTo(mainPages[idx - 1]); }
+  });
+
+  // Wheel nav
+  let wheelCooldown = false;
+  window.addEventListener('wheel', (e) => {
+    if (wheelCooldown) return;
+    if (!mainPages.includes(currentPage)) return;
+
+    const atTop = window.scrollY <= 5;
+    const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 5;
+    if (e.deltaY > 0 && !atBottom) return;
+    if (e.deltaY < 0 && !atTop) return;
+
+    wheelCooldown = true;
+    setTimeout(() => wheelCooldown = false, 1000);
+
+    const idx = mainPages.indexOf(currentPage);
+    if (e.deltaY > 0 && idx < mainPages.length - 1) navigateTo(mainPages[idx + 1]);
+    else if (e.deltaY < 0 && idx > 0) navigateTo(mainPages[idx - 1]);
+  }, { passive: true });
+
+  // Touch swipe
+  let touchStartY = 0, touchStartTime = 0;
+  document.addEventListener('touchstart', (e) => { touchStartY = e.touches[0].clientY; touchStartTime = Date.now(); }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    const deltaY = touchStartY - e.changedTouches[0].clientY;
+    if (Math.abs(deltaY) < 60 || Date.now() - touchStartTime > 400) return;
+    if (!mainPages.includes(currentPage)) return;
+    const idx = mainPages.indexOf(currentPage);
+    if (deltaY > 0 && idx < mainPages.length - 1) navigateTo(mainPages[idx + 1]);
+    else if (deltaY < 0 && idx > 0) navigateTo(mainPages[idx - 1]);
+  }, { passive: true });
+
+  // ==============================
+  //  TOAST SYSTEM
+  // ==============================
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+
+  function showToast(message, type = 'default') {
+    clearTimeout(toastTimer);
+    toastEl.className = 'toast';
+    toastEl.textContent = message;
+    if (type === 'success') toastEl.classList.add('success');
+    void toastEl.offsetWidth;
+    toastEl.classList.add('show');
+    toastTimer = setTimeout(() => { toastEl.classList.remove('show'); }, 2800);
+  }
+
+  // ==============================
+  //  CART ENGINE
+  // ==============================
+  const CartEngine = {
+    items: [], // { id, name, price, weight, qty }
+
+    addItem(id, name, price, weight) {
+      const existing = this.items.find(i => i.id === id);
+      if (existing) {
+        existing.qty++;
+      } else {
+        this.items.push({ id, name, price: Number(price), weight, qty: 1 });
+      }
+      this.save();
+      this.updateUI();
+      this.bumpBadge();
+      showToast(`${name} added to bag`, 'success');
+    },
+
+    removeItem(id) {
+      this.items = this.items.filter(i => i.id !== id);
+      this.save();
+      this.updateUI();
+    },
+
+    updateQty(id, delta) {
+      const item = this.items.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        this.removeItem(id);
+        return;
+      }
+      this.save();
+      this.updateUI();
+    },
+
+    clearCart() {
+      this.items = [];
+      this.save();
+      this.updateUI();
+      showToast('Bag cleared');
+    },
+
+    getSubtotal() {
+      return this.items.reduce((sum, i) => sum + i.price * i.qty, 0);
+    },
+
+    getTotalQty() {
+      return this.items.reduce((sum, i) => sum + i.qty, 0);
+    },
+
+    getGst() {
+      return Math.round(this.getSubtotal() * 0.18);
+    },
+
+    getShipping() {
+      return this.getSubtotal() >= 500 ? 0 : 49;
+    },
+
+    getTotal() {
+      return this.getSubtotal() + this.getGst() + this.getShipping();
+    },
+
+    save() {
+      try { localStorage.setItem('crumble_cart', JSON.stringify(this.items)); } catch(e) {}
+    },
+
+    load() {
+      try {
+        const data = localStorage.getItem('crumble_cart');
+        if (data) this.items = JSON.parse(data);
+      } catch(e) { this.items = []; }
+      this.updateUI();
+    },
+
+    // ---- UI Methods ----
+    updateUI() {
+      this.renderBadge();
+      this.renderCartPanel();
+      this.renderCartFooter();
+    },
+
+    renderBadge() {
+      const badge = document.getElementById('cartBadge');
+      const qty = this.getTotalQty();
+      badge.textContent = qty;
+      badge.classList.toggle('visible', qty > 0);
+    },
+
+    bumpBadge() {
+      const badge = document.getElementById('cartBadge');
+      badge.classList.remove('bump');
+      void badge.offsetWidth;
+      badge.classList.add('bump');
+    },
+
+    renderCartPanel() {
+      const body = document.getElementById('cartBody');
+      const empty = document.getElementById('cartEmpty');
+
+      // Remove existing cart items (but keep empty state element)
+      body.querySelectorAll('.cart-item').forEach(el => el.remove());
+
+      if (this.items.length === 0) {
+        empty.style.display = 'flex';
+        return;
+      }
+
+      empty.style.display = 'none';
+
+      this.items.forEach((item, idx) => {
+        const el = document.createElement('div');
+        el.className = 'cart-item';
+        el.style.animationDelay = (idx * 50) + 'ms';
+
+        const initials = item.name.split(' ').slice(0, 2).map(w => w[0]).join('');
+
+        el.innerHTML = `
+          <div class="cart-item-color">${initials}</div>
+          <div class="cart-item-info">
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-weight">${item.weight}</div>
+            <div class="cart-item-controls">
+              <button class="qty-btn" data-action="dec" data-id="${item.id}">−</button>
+              <span class="qty-display">${item.qty}</span>
+              <button class="qty-btn" data-action="inc" data-id="${item.id}">+</button>
+            </div>
+          </div>
+          <div class="cart-item-price">
+            <span>₹${item.price * item.qty}</span>
+            <button class="cart-item-remove" data-id="${item.id}">Remove</button>
+          </div>
+        `;
+        body.appendChild(el);
+      });
+
+      // Event delegation for qty buttons and remove
+      body.querySelectorAll('.qty-btn').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.id;
+          const action = btn.dataset.action;
+          this.updateQty(id, action === 'inc' ? 1 : -1);
+        };
+      });
+
+      body.querySelectorAll('.cart-item-remove').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          this.removeItem(btn.dataset.id);
+        };
+      });
+    },
+
+    renderCartFooter() {
+      const footer = document.getElementById('cartFooter');
+      if (this.items.length === 0) {
+        footer.style.display = 'none';
+        return;
+      }
+
+      footer.style.display = 'block';
+      document.getElementById('cartSubtotal').textContent = '₹' + this.getSubtotal();
+      document.getElementById('cartShipping').textContent = this.getShipping() === 0 ? 'Free' : '₹' + this.getShipping();
+      document.getElementById('cartGst').textContent = '₹' + this.getGst();
+      document.getElementById('cartTotal').textContent = '₹' + this.getTotal();
+    },
+
+    renderCheckoutSummary() {
+      const container = document.getElementById('checkoutItems');
+      container.innerHTML = '';
+
+      this.items.forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'checkout-item';
+        el.innerHTML = `
+          <span class="chk-item-name">${item.name}</span>
+          <span class="chk-item-qty">×${item.qty}</span>
+          <span class="chk-item-price">₹${item.price * item.qty}</span>
+        `;
+        container.appendChild(el);
+      });
+
+      document.getElementById('chkSubtotal').textContent = '₹' + this.getSubtotal();
+      document.getElementById('chkShipping').textContent = this.getShipping() === 0 ? 'Free' : '₹' + this.getShipping();
+      document.getElementById('chkGst').textContent = '₹' + this.getGst();
+      document.getElementById('chkTotal').textContent = '₹' + this.getTotal();
+    },
+
+    // Cart panel open/close
+    openCart() {
+      document.getElementById('cartPanel').classList.add('open');
+      document.getElementById('cartOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    },
+
+    closeCart() {
+      document.getElementById('cartPanel').classList.remove('open');
+      document.getElementById('cartOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  };
+
+  window.CartEngine = CartEngine;
+
+  // ==============================
+  //  CART UI BINDINGS
+  // ==============================
+
+  // Open/close cart
+  document.getElementById('cartToggle').addEventListener('click', () => CartEngine.openCart());
+  document.getElementById('cartClose').addEventListener('click', () => CartEngine.closeCart());
+  document.getElementById('cartOverlay').addEventListener('click', () => CartEngine.closeCart());
+
+  // Clear cart
+  document.getElementById('cartClearBtn').addEventListener('click', () => {
+    CartEngine.clearCart();
+  });
+
+  // Checkout button in cart panel
+  document.getElementById('cartCheckoutBtn').addEventListener('click', () => {
+    if (CartEngine.items.length === 0) return;
+    CartEngine.closeCart();
+    setTimeout(() => navigateTo('checkout'), 300);
+  });
+
+  // ==============================
+  //  "ADD TO BAG" BUTTONS (all pages)
+  // ==============================
+  document.querySelectorAll('.btn-add[data-id]').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (this.dataset.busy) return;
+      this.dataset.busy = '1';
+
+      const { id, name, price, weight } = this.dataset;
+      CartEngine.addItem(id, name, price, weight);
+
+      // Visual feedback on button
+      const orig = this.textContent;
+      this.textContent = '✓ Added!';
+      this.style.background = '#d4a843';
+      this.style.color = '#0e0b07';
+      this.style.borderColor = '#d4a843';
+
+      setTimeout(() => {
+        this.textContent = orig;
+        this.style.background = '';
+        this.style.color = '';
+        this.style.borderColor = '';
+        delete this.dataset.busy;
+      }, 1400);
+    });
+  });
+
+  // Artisan Box special button
+  const artisanBoxBtn = document.querySelector('.artisan-order .btn-primary[data-id]');
+  if (artisanBoxBtn) {
+    artisanBoxBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (this.dataset.busy) return;
+      this.dataset.busy = '1';
+
+      const { id, name, price, weight } = this.dataset;
+      CartEngine.addItem(id, name, price, weight);
+
+      const orig = this.textContent;
+      this.textContent = '✓ Box Added!';
+      this.style.background = '#3a9a50';
+
+      setTimeout(() => {
+        this.textContent = orig;
+        this.style.background = '';
+        delete this.dataset.busy;
+      }, 2000);
+    });
+  }
+
+  // Artisan list items — clicking the row adds the item
+  document.querySelectorAll('.artisan-item[data-id]').forEach(item => {
+    const addBtn = item.querySelector('.ai-add');
+    if (addBtn) {
+      addBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (this.dataset.busy) return;
+        this.dataset.busy = '1';
+
+        const { id, name, price, weight } = item.dataset;
+        CartEngine.addItem(id, name, price, weight);
+
+        this.textContent = '✓';
+        this.style.background = '#d4a843';
+        this.style.color = '#0e0b07';
+        this.style.borderColor = '#d4a843';
+
+        setTimeout(() => {
+          this.textContent = '+';
+          this.style.background = '';
+          this.style.color = '';
+          this.style.borderColor = '';
+          delete this.dataset.busy;
+        }, 1200);
+      });
+    }
+  });
+
+  // ==============================
+  //  NOTIFY ME BUTTONS
+  // ==============================
+  document.querySelectorAll('.notify-btn').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (this.dataset.busy) return;
+      this.dataset.busy = '1';
+
+      const productName = this.dataset.product || 'This product';
+      showToast(`We'll notify you when ${productName} is available!`, 'success');
+
+      const orig = this.textContent;
+      this.textContent = '✓ Notified';
+      this.style.background = 'rgba(60,160,80,0.2)';
+      this.style.color = '#5dc870';
+      this.style.borderColor = 'rgba(60,160,80,0.4)';
+
+      setTimeout(() => {
+        this.textContent = orig;
+        this.style.background = '';
+        this.style.color = '';
+        this.style.borderColor = '';
+        delete this.dataset.busy;
+      }, 2500);
+    });
+  });
+
+  // ==============================
+  //  SUBSCRIBE FORM
+  // ==============================
+  const subscribeForm = document.querySelector('.subscribe-form');
+  if (subscribeForm) {
+    const emailInput = subscribeForm.querySelector('.email-input');
+    const subBtn = subscribeForm.querySelector('.subscribe-btn');
+
+    function handleSubscribe() {
+      if (subBtn.dataset.busy) return;
+      const val = emailInput.value.trim();
+      if (!val || !val.includes('@') || !val.includes('.')) {
+        emailInput.style.borderColor = '#b8573a';
+        emailInput.value = '';
+        emailInput.placeholder = 'Please enter a valid email';
+        emailInput.classList.add('shake');
+        setTimeout(() => { emailInput.style.borderColor = ''; emailInput.placeholder = 'your@email.com'; emailInput.classList.remove('shake'); }, 2000);
+        return;
+      }
+      subBtn.dataset.busy = '1';
+      subBtn.textContent = '✓ Subscribed!';
+      subBtn.style.background = '#3a9a50';
+      emailInput.value = '';
+      emailInput.placeholder = "You're on the list!";
+      emailInput.disabled = true;
+      showToast('Subscribed! Watch your inbox for seasonal drops.', 'success');
+
+      setTimeout(() => {
+        subBtn.textContent = 'Subscribe';
+        subBtn.style.background = '';
+        emailInput.placeholder = 'your@email.com';
+        emailInput.disabled = false;
+        delete subBtn.dataset.busy;
+      }, 3000);
+    }
+
+    subBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); handleSubscribe(); });
+    emailInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); handleSubscribe(); } });
+  }
+
+  // ==============================
+  //  PAYMENT OPTION SELECT
+  // ==============================
+  document.querySelectorAll('.payment-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      opt.querySelector('input').checked = true;
+    });
+  });
+
+  // ==============================
+  //  PLACE ORDER
+  // ==============================
+  document.getElementById('placeOrderBtn').addEventListener('click', function() {
+    if (this.dataset.busy) return;
+    if (CartEngine.items.length === 0) {
+      showToast('Your bag is empty. Add items first!');
+      return;
+    }
+
+    // Validate form fields
+    const fields = [
+      { id: 'chkName', label: 'Full Name' },
+      { id: 'chkPhone', label: 'Phone' },
+      { id: 'chkAddress', label: 'Address' },
+      { id: 'chkCity', label: 'City' },
+      { id: 'chkPin', label: 'PIN Code' }
+    ];
+
+    let hasError = false;
+    fields.forEach(f => {
+      const el = document.getElementById(f.id);
+      el.classList.remove('error');
+      if (!el.value.trim()) {
+        el.classList.add('error');
+        hasError = true;
+      }
+    });
+
+    if (hasError) {
+      showToast('Please fill in all shipping details');
+      return;
+    }
+
+    this.dataset.busy = '1';
+    this.textContent = 'Processing...';
+    this.style.opacity = '0.7';
+
+    // Simulate processing
+    setTimeout(() => {
+      // Generate order ID
+      const orderId = 'CC-' + Date.now().toString().slice(-6);
+      document.getElementById('confirmOrderId').textContent = 'Order #' + orderId;
+
+      // Build confirmation details
+      const details = document.getElementById('confirmDetails');
+      const name = document.getElementById('chkName').value.trim();
+      const city = document.getElementById('chkCity').value.trim();
+      const payment = document.querySelector('.payment-option.selected .po-content span:last-child').textContent;
+
+      details.innerHTML = `
+        <div class="confirm-detail-row"><span>Name</span><span>${name}</span></div>
+        <div class="confirm-detail-row"><span>City</span><span>${city}</span></div>
+        <div class="confirm-detail-row"><span>Payment</span><span>${payment}</span></div>
+        <div class="confirm-detail-row"><span>Items</span><span>${CartEngine.getTotalQty()} items</span></div>
+        <div class="confirm-detail-row"><span>Shipping</span><span>${CartEngine.getShipping() === 0 ? 'Free' : '₹' + CartEngine.getShipping()}</span></div>
+        <div class="confirm-detail-row total"><span>Total Paid</span><span>₹${CartEngine.getTotal()}</span></div>
+      `;
+
+      // Clear cart and form
+      CartEngine.clearCart();
+      fields.forEach(f => { document.getElementById(f.id).value = ''; });
+
+      // Reset button
+      this.textContent = 'Place Order';
+      this.style.opacity = '';
+      delete this.dataset.busy;
+
+      // Navigate to confirmation
+      navigateTo('confirmation');
+    }, 1500);
+  });
+
+  // ==============================
+  //  FOOTER LINKS
+  // ==============================
+  document.querySelectorAll('.footer-links span').forEach(link => {
+    link.addEventListener('click', function() {
+      const orig = this.textContent;
+      this.textContent = 'Coming Soon';
+      this.style.color = '#d4a843';
+      setTimeout(() => { this.textContent = orig; this.style.color = ''; }, 1500);
+    });
+  });
+
+  // ==============================
+  //  TILT HOVER EFFECT
+  // ==============================
+  document.querySelectorAll('.value-card, .mini-card').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = `perspective(800px) rotateX(${-y * 5}deg) rotateY(${x * 5}deg) translateY(-4px)`;
+      card.style.transition = 'transform 0.1s ease';
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+      card.style.transition = 'transform 0.4s ease';
+    });
+  });
+
+  // ==============================
+  //  CURSOR DOT
+  // ==============================
+  const cursorDot = document.createElement('div');
+  Object.assign(cursorDot.style, {
+    position: 'fixed', width: '6px', height: '6px', background: '#d4a843',
+    borderRadius: '50%', pointerEvents: 'none', zIndex: '9999', opacity: '0',
+    transition: 'opacity 0.3s, left 0.08s ease-out, top 0.08s ease-out',
+    transform: 'translate(-50%, -50%)', mixBlendMode: 'screen'
+  });
+  document.body.appendChild(cursorDot);
+  document.addEventListener('mousemove', (e) => { cursorDot.style.opacity = '0.7'; cursorDot.style.left = e.clientX + 'px'; cursorDot.style.top = e.clientY + 'px'; });
+  document.addEventListener('mouseleave', () => { cursorDot.style.opacity = '0'; });
+
+  // ==============================
+  //  INIT
+  // ==============================
+  CartEngine.load();
+  console.log('%c🍪 Crumble & Co. — Baking memories since 1987.', 'color: #d4a843; font-size: 14px; font-family: serif;');
+})();
+
+</script>
+</body>
+</html>
